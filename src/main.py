@@ -9,10 +9,23 @@ You will implement the functions in recommender.py:
 - recommend_songs
 """
 
+import logging
+
 try:
     from .recommender import load_songs, recommend_songs
 except ImportError:
     from recommender import load_songs, recommend_songs
+
+stream_handler = logging.StreamHandler()
+stream_handler.setLevel(logging.WARNING)
+logging.basicConfig(
+    level=logging.DEBUG,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    handlers=[
+        logging.FileHandler("recommender.log"),
+        stream_handler,
+    ],
+)
 
 USER_PROFILES = [
     {"name": "High Energy Pop", "prefs": {"genre": "pop", "mood": "happy", "energy": 0.8, "likes_acoustic": False}},

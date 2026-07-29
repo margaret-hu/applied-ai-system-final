@@ -24,12 +24,14 @@ CATALOG_PATH = "data/songs.csv"
 
 
 def _setup_logging() -> None:
+    stream_handler = logging.StreamHandler()
+    stream_handler.setLevel(logging.WARNING)
     logging.basicConfig(
         level=logging.DEBUG,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
         handlers=[
             logging.FileHandler("recommender.log"),
-            logging.StreamHandler(),
+            stream_handler,
         ],
     )
 
