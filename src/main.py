@@ -38,11 +38,6 @@ USER_PROFILES = [
     {"name": "Euphoric EDM", "prefs": {"genre": "EDM", "mood": "euphoric", "energy": 0.9, "likes_acoustic": False}},
     {"name": "Playful Reggae", "prefs": {"genre": "reggae", "mood": "playful", "energy": 0.65, "likes_acoustic": True}},
     {"name": "Sad Acoustic Folk", "prefs": {"genre": "folk", "mood": "sad", "energy": 0.3, "likes_acoustic": True}},
-
-    # Edge cases: internally contradictory or out-of-distribution prefs, to probe scoring robustness.
-    {"name": "Contradictory Chill Rager", "prefs": {"genre": "metal", "mood": "chill", "energy": 0.95, "likes_acoustic": True}},
-    {"name": "Extreme Zero Energy Euphoria", "prefs": {"genre": "ambient", "mood": "euphoric", "energy": 0.0, "likes_acoustic": False}},
-    {"name": "Nonexistent Genre Ghost", "prefs": {"genre": "vaporwave", "mood": "ecstatic", "energy": 1.0, "likes_acoustic": True}},
 ]
 
 
@@ -51,15 +46,18 @@ def main() -> None:
 
     for profile in USER_PROFILES:
         print(f"\n=== {profile['name']} ===")
-        recommendations = recommend_songs(profile["prefs"], songs, k=5)
+        result = recommend_songs(profile["prefs"], songs, k=5)
 
-        print("\nTop recommendations:\n")
-        for rec in recommendations:
-            # You decide the structure of each returned item.
-            # A common pattern is: (song, score, explanation)
-            song, score, explanation = rec
-            print(f"{song['title']} by {song['artist']} - Score: {score:.2f}")
-            print(f"Reason: {explanation}")
+        if result["warnings"]:
+            print("Guardrail flags (profile still scored below):")
+            for warning in result["warnings"]:
+                print(f"  - {warning}")
+
+        print("Top recommendations:")
+        for i, (song, score, explanation, confidence) in enumerate(result["recommendations"], start=1):
+            print(f"  {i}. {song['title']} by {song['artist']}")
+            print(f"     Score: {score:.2f} | Confidence: {confidence:.0f}%")
+            print(f"     Reason: {explanation}")
             print()
 
 
