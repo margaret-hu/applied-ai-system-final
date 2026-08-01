@@ -124,9 +124,7 @@ def full_catalog():
 
 
 def test_contradictory_chill_rager_flagged_but_still_ranks(full_catalog):
-    """metal genre + chill mood + energy 0.95 is internally contradictory -
-    the guardrail should flag it, but the recommender still scores and ranks
-    normally (flag, don't block)."""
+    """Checks that an internally contradictory profile is flagged but still scored and ranked normally."""
     prefs = {"genre": "metal", "mood": "chill", "energy": 0.95, "likes_acoustic": True}
 
     warnings = validate_user_prefs(prefs, full_catalog)
@@ -144,8 +142,7 @@ def test_contradictory_chill_rager_flagged_but_still_ranks(full_catalog):
 
 
 def test_extreme_zero_energy_euphoria_falls_back_to_real_signals(full_catalog):
-    """An extreme-but-valid energy value (0.0) shouldn't break scoring - genre
-    match still wins even at the edge of the valid range."""
+    """Checks that an extreme-but-valid energy value (0.0) doesn't break scoring."""
     prefs = {"genre": "ambient", "mood": "euphoric", "energy": 0.0, "likes_acoustic": False}
 
     warnings = validate_user_prefs(prefs, full_catalog)
@@ -159,8 +156,7 @@ def test_extreme_zero_energy_euphoria_falls_back_to_real_signals(full_catalog):
 
 
 def test_nonexistent_genre_ghost_flags_both_unknown_signals(full_catalog):
-    """A genre/mood that doesn't exist anywhere in the catalog should be
-    flagged, not silently scored as if it were just 'no preference'."""
+    """Checks that a genre/mood absent from the catalog is flagged, not treated as no preference."""
     prefs = {"genre": "vaporwave", "mood": "ecstatic", "energy": 1.0, "likes_acoustic": True}
 
     warnings = validate_user_prefs(prefs, full_catalog)
@@ -198,8 +194,7 @@ def test_energy_below_valid_range_is_flagged(full_catalog):
 
 
 def test_empty_genre_is_treated_as_no_preference_not_invalid(full_catalog):
-    """An empty favorite_genre means 'no opinion', not 'unrecognized genre' -
-    it should not be flagged as an unknown-genre warning."""
+    """Checks that an empty favorite_genre is treated as no preference, not an unknown genre."""
     prefs = {"genre": "", "mood": "happy", "energy": 0.8, "likes_acoustic": False}
     assert validate_user_prefs(prefs, full_catalog) == []
 
@@ -211,8 +206,7 @@ def test_empty_mood_is_treated_as_no_preference_not_invalid(full_catalog):
 
 
 def test_non_string_genre_is_coerced_without_crashing(full_catalog):
-    """A non-string genre (e.g. a stray int from a bad form submission) should
-    be coerced to text and flagged, not raise a TypeError/AttributeError."""
+    """Checks that a non-string genre is coerced to text and flagged instead of raising."""
     prefs = {"genre": 123, "mood": "happy", "energy": 0.8, "likes_acoustic": False}
     warnings = validate_user_prefs(prefs, full_catalog)
     assert any("'123'" in w and "does not match any genre" in w for w in warnings)

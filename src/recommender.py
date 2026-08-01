@@ -41,10 +41,7 @@ HIGH_ENERGY_MOOD_FLOOR = 0.25
 
 @dataclass
 class Song:
-    """
-    Represents a song and its attributes.
-    Required by tests/test_recommender.py
-    """
+    """Represents a song and its attributes."""
     id: int
     title: str
     artist: str
@@ -58,10 +55,7 @@ class Song:
 
 @dataclass
 class UserProfile:
-    """
-    Represents a user's taste preferences.
-    Required by tests/test_recommender.py
-    """
+    """Represents a user's taste preferences."""
     favorite_genre: str
     favorite_mood: str
     target_energy: float
@@ -77,25 +71,12 @@ def _format_explanation(reasons: List[str]) -> str:
 
 
 def compute_confidence(reasons: List[str]) -> float:
-    """
-    Confidence = how many of the 4 signal categories (genre, mood, energy,
-    acousticness) actually contributed points, out of 4, as a percentage.
-    A song matching all 4 signals is 100% confident; matching none is 0%.
-    This is deliberately coarser than the raw score - it tells the user how
-    much of their stated taste was actually used, not just how high the
-    number is.
-    """
+    """Returns the percentage of the 4 scoring signals (genre, mood, energy, acousticness) that matched."""
     return round(len(reasons) / 4 * 100, 1)
 
 
 def validate_user_prefs(user_prefs: Dict, songs: List[Dict]) -> List[str]:
-    """
-    Flags (does not block) a user profile that looks malformed or internally
-    contradictory. Recommendations still get computed and returned for a
-    flagged profile - see model_card.md's "Contradictory Chill Rager" and
-    "Nonexistent Genre Ghost" cases for why silently scoring these without
-    comment is misleading to the listener.
-    """
+    """Flags a malformed or internally contradictory user profile without blocking scoring."""
     warnings: List[str] = []
 
     genre = str(user_prefs.get("genre", "")).strip()
@@ -136,10 +117,7 @@ def validate_user_prefs(user_prefs: Dict, songs: List[Dict]) -> List[str]:
 
 
 class Recommender:
-    """
-    OOP implementation of the recommendation logic.
-    Required by tests/test_recommender.py
-    """
+    """OOP implementation of the recommendation logic."""
     def __init__(self, songs: List[Song]):
         self.songs = songs
 
@@ -180,15 +158,7 @@ class Recommender:
         return validate_user_prefs(user_prefs, [asdict(song) for song in self.songs])
 
 def load_songs(csv_path: str) -> List[Dict]:
-    """
-    Loads songs from a CSV file.
-    Required by src/main.py
-
-    Malformed rows (bad types, out-of-range values, duplicate ids, empty
-    text fields) are logged and skipped rather than crashing the whole load,
-    since one bad row shouldn't take down the entire catalog. A missing
-    required column is fatal - there's no safe way to guess the file's shape.
-    """
+    """Loads songs from a CSV file, skipping malformed rows and logging what was skipped."""
     songs: List[Dict] = []
     seen_ids = set()
     skipped = 0
@@ -239,14 +209,7 @@ def load_songs(csv_path: str) -> List[Dict]:
     return songs
 
 def score_song(user_prefs: Dict, song: Dict) -> Tuple[float, List[str]]:
-    """
-    Scores a single song against user preferences.
-    Required by recommend_songs() and src/main.py
-
-    This is the single source of truth for the scoring recipe; Recommender
-    (the OOP/dataclass API) adapts its inputs into dicts and delegates here
-    too, so the two APIs can't drift apart.
-    """
+    """Scores a single song against user preferences, returning the score and reasons."""
     genre = song["genre"]
     mood = song["mood"]
     energy = song["energy"]
@@ -285,15 +248,7 @@ def score_song(user_prefs: Dict, song: Dict) -> Tuple[float, List[str]]:
     return round(score, 2), reasons
 
 def recommend_songs(user_prefs: Dict, songs: List[Dict], k: int = 5) -> Dict:
-    """
-    Functional implementation of the recommendation logic.
-    Required by src/main.py
-
-    Returns a dict:
-      - "recommendations": top-k list of (song, score, explanation, confidence)
-      - "warnings": guardrail flags about user_prefs (profile is still scored
-        and ranked normally - flagging never blocks a recommendation)
-    """
+    """Scores and ranks songs for a user profile, returning top-k recommendations plus guardrail warnings."""
     warnings = validate_user_prefs(user_prefs, songs)
     for warning in warnings:
         logger.warning("Guardrail flag for profile %s: %s", user_prefs, warning)
