@@ -1,5 +1,14 @@
 # VibeFinder System Diagram
 
+Rendered image (kept in sync with the source below): [assets/system_architecture.png](../assets/system_architecture.png) / [assets/system_architecture.svg](../assets/system_architecture.svg).
+
+To regenerate after editing the diagram source (mmdc appends `-1` when extracting from a `.md` file, so rename the result back):
+
+```bash
+npx -p @mermaid-js/mermaid-cli mmdc -i diagrams/system_diagram.md -o assets/system_architecture.png -b white -t neutral -w 1800 && mv assets/system_architecture-1.png assets/system_architecture.png
+npx -p @mermaid-js/mermaid-cli mmdc -i diagrams/system_diagram.md -o assets/system_architecture.svg -b white -t neutral && mv assets/system_architecture-1.svg assets/system_architecture.svg
+```
+
 ```mermaid
 flowchart TD
     subgraph INPUT["Input"]

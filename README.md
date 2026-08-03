@@ -18,6 +18,11 @@ It matters less for the music and more for what it makes visible: every recommen
 
 ## Architecture Overview
 
+![VibeFinder system architecture](assets/system_architecture.png)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
     subgraph INPUT["Input"]
@@ -63,7 +68,9 @@ flowchart TD
     LOG --> HUMAN
 ```
 
-*(Full version with notes: [diagrams/system_diagram.md](diagrams/system_diagram.md).)*
+</details>
+
+*(Source + notes: [diagrams/system_diagram.md](diagrams/system_diagram.md). Rendered image: [assets/system_architecture.png](assets/system_architecture.png) / [assets/system_architecture.svg](assets/system_architecture.svg).)*
 
 At a glance: a user profile and the CSV catalog both feed into [src/recommender.py](src/recommender.py), which is the single source of truth for scoring. `validate_user_prefs` checks the profile for red flags (unknown genre/mood, out-of-range energy, an internally contradictory mood/energy pairing) but only ever attaches a warning — it never blocks or alters the ranking. `load_songs` does the same job for the catalog side, skipping a malformed row instead of failing the whole load. Every song gets scored against the profile by `score_song`, `compute_confidence` turns the scoring reasons into a 0-100% signal-coverage number, and `recommend_songs` sorts, slices to the top `k`, and returns recommendations plus any warnings. That output reaches a human two ways: directly, through the CLI ([src/main.py](src/main.py)) and `recommender.log`, and indirectly, through two independent checking layers — the pytest suite ([tests/test_recommender.py](tests/test_recommender.py)) and a standalone reliability harness ([src/evaluate.py](src/evaluate.py)) — that both exercise the same core logic and report pass/fail back to a person, rather than the system grading itself.
 
